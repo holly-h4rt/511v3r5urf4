@@ -3,6 +3,7 @@ services:
     build: .
     image: ytdlp-telegram-bot
     restart: unless-stopped
+    network_mode: "container:pr0tun"
     env_file:
       - .env
     volumes:
@@ -13,3 +14,4 @@ services:
 
 volumes:
   bot-data:
+  
