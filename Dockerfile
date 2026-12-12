@@ -27,4 +27,8 @@ RUN useradd --create-home --uid 10001 --user-group bot \
 
 USER bot
 
+# Long polling exposes no local endpoint, so check that the bot is still PID 1.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+    CMD python -c "import sys; sys.exit(0 if b'app' in open('/proc/1/cmdline', 'rb').read() else 1)"
+
 CMD ["python", "-m", "app"]
