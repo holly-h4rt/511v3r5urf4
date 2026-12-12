@@ -1,10 +1,7 @@
 # 511v3r5urf4
 
 A Telegram bot that downloads video and audio with
-[yt-dlp](https://github.com/yt-dlp/yt-dlp), uploads the result to the chat, and
-deletes its temporary files. Oversized files are split into playable parts.
-Once a quality is saved, links download immediately in that quality; until then
-each link shows a **Video** / **Audio** menu.
+[yt-dlp](https://github.com/yt-dlp/yt-dlp)
 
 ## Features
 
@@ -16,6 +13,10 @@ each link shows a **Video** / **Audio** menu.
 - Global concurrency limit, duplicate protection, optional user allowlist.
 - SSRF protection: private and local addresses are rejected.
 - Non-root Docker image with a persistent staging volume.
+- uploads the result to the chat, and
+deletes its temporary files. Oversized files are split into playable parts.
+Once a quality is saved, links download immediately in that quality; until then
+each link shows a **Video** / **Audio** menu.
 
 ## Requirements
 
