@@ -57,10 +57,17 @@ def _start_text(settings: Settings, current: int | None = None) -> str:
         if settings.split_large_files
         else ""
     )
+    auto_note = (
+        "Your saved quality starts the download as soon as you paste a link. "
+        "Pick Best in /quality to get the Video/Audio menu back.\n\n"
+        if current
+        else ""
+    )
     return (
         "👋 Send me a link to a video and I'll download it for you.\n\n"
         f"🎬 Video — your saved quality: {quality}\n"
         "🎵 Audio — MP3\n\n"
+        f"{auto_note}"
         f"{split_note}"
         "Commands\n"
         "/video <link> — download as video\n"
@@ -84,7 +91,8 @@ def _help_text(settings: Settings) -> str:
         "📖 How to use\n\n"
         "1. Send a link from YouTube, Vimeo, TikTok, X/Twitter, Reddit, SoundCloud "
         "or any of the other sites supported by yt-dlp.\n"
-        "2. Tap 🎬 Video to use your saved quality, or 🎵 Audio.\n"
+        "2. If you saved a quality, the download starts right away. Otherwise tap "
+        "🎬 Video to use your saved quality, or 🎵 Audio.\n"
         "3. Wait while the bot downloads and uploads the file.\n\n"
         "Limits\n"
         f"• Max upload size per message: {human_size(settings.max_upload_bytes)}\n"
@@ -93,8 +101,9 @@ def _help_text(settings: Settings) -> str:
         f"• Concurrent downloads: {settings.max_concurrent_downloads}\n\n"
         "Tips\n"
         f"{split_line}"
-        "• Your video quality choice is remembered for all links. "
-        "Change it with /quality.\n"
+        "• Your video quality choice is remembered for all links and starts each "
+        "download immediately. Change it with /quality; Best brings the Video/Audio "
+        "menu back.\n"
         "• Playlists and channels are not supported. Send one video link.\n"
         "• Private or local network links are rejected.\n"
         "• Only download content you have the right to download."
@@ -265,11 +274,42 @@ async def on_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         return
 
     settings: Settings = context.bot_data[_SETTINGS_KEY]
-    await message.reply_text(
-        _link_menu_text(url),
-        reply_markup=_choice_keyboard(settings, _stored_height(context)),
-        link_preview_options=LinkPreviewOptions(is_disabled=True),
-    )
+    height = _stored_height(context)
+    if height is None:
+        await message.reply_text(
+            _link_menu_text(url),
+            reply_markup=_choice_keyboard(settings),
+            link_preview_options=LinkPreviewOptions(is_disabled=True),
+        )
+        return
+
+    key = _download_key(update, url)
+    active: set[tuple[int, str]] = context.bot_data[_ACTIVE_KEY]
+    if key in active:
+        await message.reply_text("⏳ This link is already downloading.")
+        return
+
+    active.add(key)
+    try:
+        status = await message.reply_text(
+            f"🎬 Video {height}p — queued…",
+            link_preview_options=LinkPreviewOptions(is_disabled=True),
+        )
+        await _download_and_send(
+            status=status,
+            reply_to=message,
+            context=context,
+            url=url,
+            audio=False,
+            max_height=height,
+        )
+    finally:
+        active.discard(key)
+
+
+def _download_key(update: Update, url: str) -> tuple[int, str]:
+    user = update.effective_user
+    return (user.id if user else 0, url)
 
 
 def _choice_label(settings: Settings, action: str, max_height: int | None) -> str:
@@ -331,8 +371,7 @@ async def on_format_choice(update: Update, context: ContextTypes.DEFAULT_TYPE) -
         await query.answer("I lost the link. Please send it again.", show_alert=True)
         return
 
-    user = update.effective_user
-    key = (user.id if user else 0, url)
+    key = _download_key(update, url)
     active: set[tuple[int, str]] = context.bot_data[_ACTIVE_KEY]
     if key in active:
         await query.answer("This link is already downloading.", show_alert=True)
