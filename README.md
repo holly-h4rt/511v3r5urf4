@@ -3,20 +3,21 @@
 A small Telegram bot that downloads videos and audio with
 [yt-dlp](https://github.com/yt-dlp/yt-dlp) and sends the result back to the chat.
 
-Send a link, pick **Video** or **Audio**, and the bot downloads the media, uploads it
-to Telegram, and deletes its temporary files. Files larger than the upload limit are
-split into playable parts automatically.
+Send a link and the bot downloads the media, uploads it to Telegram, and deletes its
+temporary files. Files larger than the upload limit are split into playable parts
+automatically. Once you have picked a video quality, pasting a link downloads it right
+away in that quality; until then every link opens a **Video** / **Audio** menu.
 
 ## Features
 
 - Works with YouTube, Vimeo, TikTok, X/Twitter, Reddit, SoundCloud and the other
   [sites supported by yt-dlp](https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md).
 - Remembered video quality: choose it once with `/quality` (or the ⚙️ Quality button
-  on a link) and every later link uses it.
+  on a link) and every later link downloads in that quality without extra taps.
 - Quality options from 4320p (8K) down to 240p, plus Best, so the highest available
   version of a video is always one tap away.
-- Inline **Video** / **Audio** menu for every link, plus `/video` and `/audio`
-  commands.
+- Inline **Video** / **Audio** menu for links until a quality is saved, plus
+  `/video` and `/audio` commands.
 - Video downloads are merged to MP4 (H.264 preferred) with a default height that
   each user can override.
 - Audio downloads are converted to MP3 with ffmpeg.
@@ -103,11 +104,14 @@ The real Telegram limit depends on the server you use (see below).
 ## Using the bot
 
 1. Send a link.
-2. Tap **Video** to use your saved quality, or **Audio**.
+2. With a saved quality, the download starts immediately. Without one, tap **Video**
+   to use the default quality, or **Audio**.
 3. Wait for the progress message to finish and the file to arrive.
 
 Your video quality choice is remembered for every link you send. Set it with
-`/quality` or the **⚙️ Quality** button on the link menu. The menu offers 4320p,
+`/quality` or the **⚙️ Quality** button on the link menu, and pasting a link then
+starts the download straight away. Pick **Best** to bring the menu back; `/audio
+<link>` always downloads audio directly. The menu offers 4320p,
 2160p, 1440p, 1080p, 720p, 480p, 360p and 240p, plus Best. Best uses
 `MAX_VIDEO_HEIGHT` as its default cap; picking a specific height uses that height.
 Each user has their own choice.

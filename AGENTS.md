@@ -12,8 +12,9 @@
 
 - `app/__main__.py` loads `.env`, validates `Settings`, checks that the download
   directory is writable, warns when ffmpeg is missing, and starts long polling.
-- `app/bot.py` owns Telegram handlers. Downloads run through `asyncio.to_thread`, so
-  the event loop stays responsive. Progress updates cross from the yt-dlp thread to
+- `app/bot.py` owns Telegram handlers. Pasting a link starts a video download
+  immediately when the user has saved a quality; otherwise it shows the format menu.
+  Downloads run through `asyncio.to_thread`, so the event loop stays responsive. Progress updates cross from the yt-dlp thread to
   the event loop through `loop.call_soon_threadsafe` and an `asyncio.Queue`.
 - `app/downloader.py` wraps yt-dlp. It probes a URL first to reject playlists, then
   downloads. Files are resolved from `requested_downloads`. Oversized media is split

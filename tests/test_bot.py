@@ -2,11 +2,14 @@ import asyncio
 from dataclasses import replace
 from types import SimpleNamespace
 
+import app.bot as bot
 from app.bot import (
+    _ACTIVE_KEY,
     _SETTINGS_KEY,
     _choice_keyboard,
     _quality_keyboard,
     _stored_height,
+    on_message,
     on_quality_choice,
 )
 
@@ -126,3 +129,84 @@ def test_quality_choice_can_select_best_without_a_cap(settings):
 
     assert context.user_data["video_quality"] is None
     assert _stored_height(context) is None
+
+
+class FakeMessage:
+    def __init__(self, text):
+        self.text = text
+        self.replies = []
+
+    async def reply_text(self, text, reply_markup=None, **kwargs):
+        self.replies.append((text, reply_markup))
+        return SimpleNamespace(text=text)
+
+
+class FakeMessageUpdate:
+    def __init__(self, message):
+        self.callback_query = None
+        self.effective_message = message
+        self.effective_user = SimpleNamespace(id=1)
+
+
+def make_context(settings, quality=None):
+    context = FakeContext(settings)
+    context.bot_data[_ACTIVE_KEY] = set()
+    if quality is not None:
+        context.user_data["video_quality"] = quality
+    return context
+
+
+def test_pasting_a_link_with_a_saved_quality_downloads_immediately(settings, monkeypatch):
+    calls = []
+
+    async def fake_download(**kwargs):
+        calls.append(kwargs)
+
+    monkeypatch.setattr(bot, "_download_and_send", fake_download)
+    message = FakeMessage("check this out https://youtu.be/abc123")
+    context = make_context(settings, quality=480)
+
+    asyncio.run(on_message(FakeMessageUpdate(message), context))
+
+    assert len(calls) == 1
+    assert calls[0]["url"] == "https://youtu.be/abc123"
+    assert calls[0]["audio"] is False
+    assert calls[0]["max_height"] == 480
+    assert message.replies[0][1] is None
+    assert "480p" in message.replies[0][0]
+    assert context.bot_data[_ACTIVE_KEY] == set()
+
+
+def test_pasting_a_link_without_a_saved_quality_shows_the_menu(settings, monkeypatch):
+    calls = []
+
+    async def fake_download(**kwargs):
+        calls.append(kwargs)
+
+    monkeypatch.setattr(bot, "_download_and_send", fake_download)
+    message = FakeMessage("https://youtu.be/abc123")
+    context = make_context(settings)
+
+    asyncio.run(on_message(FakeMessageUpdate(message), context))
+
+    assert calls == []
+    keyboard = message.replies[0][1]
+    assert "fmt:video" in data_of(keyboard)
+    assert "fmt:audio" in data_of(keyboard)
+
+
+def test_pasting_a_link_that_is_already_downloading_is_skipped(settings, monkeypatch):
+    calls = []
+
+    async def fake_download(**kwargs):
+        calls.append(kwargs)
+
+    monkeypatch.setattr(bot, "_download_and_send", fake_download)
+    message = FakeMessage("https://youtu.be/abc123")
+    context = make_context(settings, quality=480)
+    context.bot_data[_ACTIVE_KEY].add((1, "https://youtu.be/abc123"))
+
+    asyncio.run(on_message(FakeMessageUpdate(message), context))
+
+    assert calls == []
+    assert "already downloading" in message.replies[0][0]
