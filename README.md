@@ -34,7 +34,8 @@ cd 511v3r5urf4
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements-dev.txt
-
+```
+```bash
 cp .env.example .env
 # set TELEGRAM_BOT_TOKEN in .env
 
@@ -49,6 +50,8 @@ On Debian/Ubuntu, install ffmpeg with `sudo apt-get install ffmpeg`.
 ```bash
 cp .env.example .env
 # set TELEGRAM_BOT_TOKEN
+```
+```bash
 docker compose up -d --build
 docker compose logs -f
 ```
