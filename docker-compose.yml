@@ -1,0 +1,15 @@
+services:
+  bot:
+    build: .
+    image: ytdlp-telegram-bot
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - bot-data:/data
+      # Mount a cookies file when a site requires authentication:
+      # - ./cookies.txt:/cookies/cookies.txt:ro
+      # and set COOKIES_FILE=/cookies/cookies.txt
+
+volumes:
+  bot-data:
