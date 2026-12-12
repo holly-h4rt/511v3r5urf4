@@ -1,7 +1,7 @@
 services:
   bot:
     build: .
-    image: ytdlp-telegram-bot
+    image: 511v3r5urf4
     restart: unless-stopped
     network_mode: "container:pr0tun"
     env_file:
