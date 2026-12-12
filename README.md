@@ -151,6 +151,9 @@ Cookies are credentials: keep them out of version control and restrict permissio
 - The bot rejects non-HTTP(S) links and hostnames resolving to private, loopback,
   link-local, or otherwise non-public addresses.
 - Keep the bot token secret and revoke it with @BotFather if it leaks.
+- The Docker image applies Debian security updates at build time and ships without
+  pip. Rebuild it regularly: `libmbedcrypto16` and `libxml2` (dependencies of
+  ffmpeg) have no fixed version in Debian 13 yet.
 - Download only content you have the right to download and follow the terms of
   service of the sites you use. You are responsible for how you run this bot.
 

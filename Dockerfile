@@ -7,7 +7,11 @@ ENV PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     DOWNLOAD_DIR=/data
 
+# Pull Debian security updates. libmbedcrypto16 and libxml2 (both pulled in by
+# ffmpeg) have no fixed version in Debian 13 yet; rebuild regularly to pick up
+# fixes as they land.
 RUN apt-get update \
+    && apt-get upgrade -y \
     && apt-get install -y --no-install-recommends ffmpeg ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
@@ -17,7 +21,12 @@ RUN deno --version
 WORKDIR /app
 
 COPY requirements.txt ./
-RUN pip install --no-cache-dir -r requirements.txt
+# pip is only needed at build time. Dropping it also removes the msgpack,
+# urllib3 and setuptools copies it vendors, which scanners flag as vulnerable.
+RUN pip install --no-cache-dir -r requirements.txt \
+    && rm -rf /usr/local/lib/python3*/site-packages/pip \
+              /usr/local/lib/python3*/site-packages/pip-*.dist-info \
+    && rm -f /usr/local/bin/pip /usr/local/bin/pip3 /usr/local/bin/pip3.*
 
 COPY app ./app
 
