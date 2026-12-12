@@ -6,6 +6,16 @@ services:
     network_mode: "container:pr0tun"
     env_file:
       - .env
+    # Defense in depth for base-image CVEs that have no upstream fix: read-only
+    # root filesystem, no Linux capabilities, and no privilege escalation.
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 512
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=256m
     volumes:
       - bot-data:/data
       # Mount a cookies file when a site requires authentication:
@@ -14,4 +24,4 @@ services:
 
 volumes:
   bot-data:
-  
+

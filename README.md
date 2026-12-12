@@ -154,6 +154,8 @@ Cookies are credentials: keep them out of version control and restrict permissio
 - The Docker image applies Debian security updates at build time and ships without
   pip. Rebuild it regularly: `libmbedcrypto16` and `libxml2` (dependencies of
   ffmpeg) have no fixed version in Debian 13 yet.
+- `docker-compose.yml` runs the container with a read-only root filesystem, all
+  Linux capabilities dropped, and privilege escalation disabled.
 - Download only content you have the right to download and follow the terms of
   service of the sites you use. You are responsible for how you run this bot.
 

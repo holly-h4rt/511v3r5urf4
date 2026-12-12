@@ -5,7 +5,8 @@ FROM python:3.13-slim
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
-    DOWNLOAD_DIR=/data
+    DOWNLOAD_DIR=/data \
+    DENO_DIR=/data/deno
 
 # Pull Debian security updates. libmbedcrypto16 and libxml2 (both pulled in by
 # ffmpeg) have no fixed version in Debian 13 yet; rebuild regularly to pick up
@@ -31,7 +32,7 @@ RUN pip install --no-cache-dir -r requirements.txt \
 COPY app ./app
 
 RUN useradd --create-home --uid 10001 --user-group bot \
-    && mkdir -p /data \
+    && mkdir -p /data/deno \
     && chown -R bot:bot /data /app
 
 USER bot
